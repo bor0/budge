@@ -1,0 +1,64 @@
+# Fields: +, ·, negation and reciprocal
+#
+# Rules only: the field axioms, congruence, and the syntax rules for 1, ADD,
+# MUL, NEG and INV (see fol.btp). ℚ, ℝ and ℂ are fields. Equality is fol.btp's.
+#
+# There is no minus or division sign: u - v is ADD(u,NEG(v)) and u/v is
+# MUL(u,INV(v)). INV(0) is a term too, but no axiom says anything about it.
+#
+# Do not load this together with peano.btp, whose ADD and MUL are those of the
+# natural numbers: S(x) is never 0 there, while here -1 + 1 = 0. (Both files
+# declare rCongAddL, so Budge rejects it.)
+#
+# tactics.py has the axioms, and facts derived from them such as x·0 = 0 and
+# x·(-y) = -(x·y), as steps for chain: comm, assoc, distrib, collect, ...
+
+<?py load('fol.btp') ?>
+## Terms
+rTm1     : 1
+rTmAdd   : ADD(x,y)
+rTmMul   : MUL(x,y)
+rTmMinus : NEG(x)
+rTmInv   : INV(x)
+
+## Axioms
+rAddComm  : ⊢EQ(ADD(x,y),ADD(y,x))
+rAddAssoc : ⊢EQ(ADD(ADD(x,y),z),ADD(x,ADD(y,z)))
+rAddZero  : ⊢EQ(ADD(x,0),x)
+rAddNeg   : ⊢EQ(ADD(x,NEG(x)),0)
+rMulComm  : ⊢EQ(MUL(x,y),MUL(y,x))
+rMulAssoc : ⊢EQ(MUL(MUL(x,y),z),MUL(x,MUL(y,z)))
+rMulOne   : ⊢EQ(MUL(x,1),x)
+rMulInv   : ⊢(¬EQ(x,0)=>EQ(MUL(x,INV(x)),1))
+rDistrib  : ⊢EQ(MUL(x,ADD(y,z)),ADD(MUL(x,y),MUL(x,z)))
+rZeroNotOne : ⊢¬EQ(0,1)            # rules out the one-element ring
+
+## Congruence: equal arguments give equal results
+rCongAddL  : ⊢(EQ(x,y)=>EQ(ADD(x,z),ADD(y,z)))
+rCongAddR  : ⊢(EQ(x,y)=>EQ(ADD(z,x),ADD(z,y)))
+rCongMulL  : ⊢(EQ(x,y)=>EQ(MUL(x,z),MUL(y,z)))
+rCongMulR  : ⊢(EQ(x,y)=>EQ(MUL(z,x),MUL(z,y)))
+rCongMinus : ⊢(EQ(x,y)=>EQ(NEG(x),NEG(y)))
+rCongInv   : ⊢(EQ(x,y)=>EQ(INV(x),INV(y)))
+
+## Syntax of 1, ADD, MUL, NEG, INV (0 is in fol.btp)
+rCt1     : CT(1)
+rCtAdd   : CT(x) -> CT(y) -> CT(ADD(x,y))
+rCtMul   : CT(x) -> CT(y) -> CT(MUL(x,y))
+rCtMinus : CT(x) -> CT(NEG(x))
+rCtInv   : CT(x) -> CT(INV(x))
+
+rOpen1     : OPEN(k,1,t,1)
+rOpenAdd   : OPEN(k,x,t,u) -> OPEN(k,y,t,v) -> OPEN(k,ADD(x,y),t,ADD(u,v))
+rOpenMul   : OPEN(k,x,t,u) -> OPEN(k,y,t,v) -> OPEN(k,MUL(x,y),t,MUL(u,v))
+rOpenMinus : OPEN(k,x,t,u) -> OPEN(k,NEG(x),t,NEG(u))
+rOpenInv   : OPEN(k,x,t,u) -> OPEN(k,INV(x),t,INV(u))
+
+rAbs1     : ABS(k,w,1,1)
+rAbsAdd   : ABS(k,w,x,u) -> ABS(k,w,y,v) -> ABS(k,w,ADD(x,y),ADD(u,v))
+rAbsMul   : ABS(k,w,x,u) -> ABS(k,w,y,v) -> ABS(k,w,MUL(x,y),MUL(u,v))
+rAbsMinus : ABS(k,w,x,u) -> ABS(k,w,NEG(x),NEG(u))
+rAbsInv   : ABS(k,w,x,u) -> ABS(k,w,INV(x),INV(u))
+
+## Common terms
+tmOne! : rTm1                       # fol.btp's tm1! is S(0)

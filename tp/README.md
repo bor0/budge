@@ -53,6 +53,7 @@ Budge-TP will print all derived theorems except those whose name ends in a `!`.
 - [fol.btp](./examples/lib/fol.btp) - First-order logic with equality: ∀ and ∃ with de Bruijn indices (capture-free instantiation, generalisation, ∃-elimination) and the equality axioms
 - [peano.btp](./examples/lib/peano.btp) - The defining equations of + and ·, congruence, and induction
 - [boolean.btp](./examples/lib/boolean.btp) - Boolean algebra (Huntington's axioms) over the terms of fol.btp
+- [field.btp](./examples/lib/field.btp) - The field axioms: +, ·, negation and reciprocal
 - [list.btp](./examples/lib/list.btp) - Lists of numbers, with list relations: append, car/cdr, membership, sum, max, substitution, reversal, sortedness
 - [strings.btp](./examples/lib/strings.btp) - String concatenation and sequences, and GEB's hyphen strings
 - [tally.btp](./examples/lib/tally.btp) - Tally numbers (||| is 3) with order, and multiplication and powers modulo n
@@ -82,6 +83,7 @@ In the `examples` folder you can find the following proofs:
 - [Coordgame](./examples/coordgame.btp) - Game on coordinates implementation
 - [Division](./examples/division.btp) - Division with remainder: ∀b ≠ 0 ∀a ∃q ∃r. a = b·q + r ∧ r < b
 - [DND](./examples/dnd.btp) - Prime numbers (divisibility)
+- [Factoring](./examples/factoring.btp) - ax + by + cxy + d = 0 rewritten as (a + cy)(cx + b) = ab - cd by division with remainder, from the field axioms
 - [GCD](./examples/gcd.btp) - Euclid's algorithm verified with Hoare logic: the result is the greatest common divisor, extracted to [gcd.py](./examples/gcd.py)
 - [Hanoi](./examples/hanoi.btp) - An implementation of the rules for Hanoi's tower
 - [Hoare logic](./examples/hoare.btp) - A program counting odd numbers, verified from Peano's axioms with Hoare logic, extracted to [hoare.py](./examples/hoare.py)

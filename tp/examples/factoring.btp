@@ -1,0 +1,144 @@
+# Factoring Ax + By + Cxy + D = 0
+#
+# Proved by the Python block below; Budge checks every step. For all a, b, c,
+# d, x, y in a field (any field: ℚ, ℝ, ℂ, ...), if c ≠ 0 then
+#
+#   ax + by + cxy + d = 0   gives   (a + cy)(cx + b) = ab - cd
+#
+# This turns the equation into a factoring problem: over the integers, a + cy
+# and cx + b must be two divisors of ab - cd.
+#
+# The derivation, by division with remainder (each line is a theorem below):
+#
+#   x(A + Cy) + (By + D) = 0                    collect x             thCollect
+#   By + D = k(A + Cy) + r                      divide by A + Cy      thDivide
+#       k = B/C makes kCy = By, so that r = D - A(B/C) = (DC - AB)/C has no
+#       y in it (with k = 1/A or k = B/A, y stays in the remainder)
+#   (A + Cy)(x + B/C) + r = 0                   collect A + Cy        thFactor
+#   (A + Cy)(Cx + B) + (CD - AB) = 0            multiply by C         thTimesC
+#   (A + Cy)(Cx + B) = AB - CD                                        thFactored
+#
+# C ≠ 0 is there for the division; the last line also holds for C = 0, where it
+# only says AB = AB.
+#
+# The field axioms are in lib/field.btp, where u - v is ADD(u,NEG(v)) and u/v is
+# MUL(u,INV(v)); the chain steps over them (comm, assoc, collect, ...) are in
+# lib/tactics.py.
+
+<?py load('lib/field.btp') ?>
+<?py load('lib/nd.btp') ?>
+## The coefficients A, B, C, D are parameters, like fol.btp's X and Y
+rTmA   : A
+rTmB   : B
+rTmC   : C
+rTmD   : D
+rParA  : PAR(A)
+rParB  : PAR(B)
+rParC  : PAR(C)
+rParD  : PAR(D)
+rPltZA : PLT(Z,A)
+rPltAB : PLT(A,B)
+rPltBC : PLT(B,C)
+rPltCD : PLT(C,D)
+
+<?py
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'lib'))
+from tactics import *
+use(env, __file__)
+
+add_program_vars('A', 'B', 'C', 'D')
+A, B, C, D, X, Y = 'A', 'B', 'C', 'D', 'X', 'Y'
+
+P = ADD(A, MUL(C, Y))                                           # A + Cy
+Q = MUL(B, INV(C))                                              # k = B/C
+R = SUB(D, MUL(A, Q))                                           # r = D - A(B/C)
+F = MUL(P, ADD(MUL(C, X), B))                                   # (A + Cy)(Cx + B)
+LHS = ADD(ADD(ADD(MUL(A, X), MUL(B, Y)), MUL(MUL(C, X), Y)), D)
+NZ, E = NOT(EQ(C, Z)), EQ(LHS, Z)
+
+root = Ctx()
+nz = root.assume(NZ)                                            # C ≠ 0
+c = nz.assume(E)                                                # and the equation
+
+
+def show(name, h, text):
+    """Print a fact of c as a theorem, its hypotheses as premises"""
+    visible(root.close(nz.discharge(c.discharge(h))), name)
+    prose('p' + name[2:], text)
+
+
+section('Collect x', 'FaA', ['Ax + By + Cxy + D = (Ax + Cxy) + (By + D) = (A + Cy)x + (By + D)'])
+collected = c.trans(sym(chain(LHS, [
+    ([0], swap),
+    ([], assoc),
+    ([0, 1], swap),                                             # (Cx)y = (Cy)x
+    ([0, 0], comm),
+    ([0, 1], comm),
+    ([0], collect),
+    ([0], comm),
+])), c.hyp_())
+show('thCollect', collected, '(A + Cy)x + (By + D) = 0')
+
+section('Divide By + D by A + Cy: the quotient is B/C', 'FaB', [
+    'C(B/C) = B is the only step that needs C ≠ 0. Then',
+    '(B/C)(A + Cy) + r = (By + A(B/C)) + (D - A(B/C)) = By + D'])
+inverse = nz.thru(nz.hyp_(), ax('rMulInv', C))                  # C·(1/C) = 1
+c_q = nz.chain(MUL(C, Q), [
+    ([], comm),
+    ([], assoc),
+    ([1], comm),
+    ([1], inverse),
+    ([], lambda t: ax('rMulOne', B))])
+divided = nz.sym(nz.chain(ADD(MUL(Q, P), R), [
+    ([0], distrib),
+    ([0, 1], unassoc),
+    ([0, 1, 0], comm),
+    ([0, 1, 0], c_q),
+    ([0, 0], comm),
+    ([0], comm),
+    ([], assoc),
+    ([1], add_back)]))
+visible(root.close(nz.discharge(divided)), 'thDivide')
+prose('pDivide', 'By + D = (B/C)(A + Cy) + r, where r = D - A(B/C)')
+
+section('Collect A + Cy', 'FaC')
+factored = c.trans(c.sym(c.chain(ADD(MUL(P, X), ADD(MUL(B, Y), D)), [
+    ([1], divided),
+    ([], unassoc),
+    ([0, 1], comm),
+    ([0], collect)])), collected)
+show('thFactor', factored, '(A + Cy)(x + B/C) + r = 0')
+
+section('Multiply by C', 'FaD', ['C(x + B/C) = Cx + B, and Cr = CD - A(C(B/C)) = CD - AB'])
+times_c = c.trans(c.sym(c.chain(MUL(C, ADD(MUL(P, ADD(X, Q)), R)), [
+    ([], distrib),
+    ([0], unassoc),
+    ([0, 0], comm),
+    ([0], assoc),
+    ([0, 1], distrib),
+    ([0, 1, 1], c_q),
+    ([1], distrib),
+    ([1, 1], mul_neg),
+    ([1, 1, 0], unassoc),
+    ([1, 1, 0, 0], comm),
+    ([1, 1, 0], assoc),
+    ([1, 1, 0, 1], c_q)])),
+    c.chain(MUL(C, ADD(MUL(P, ADD(X, Q)), R)), [([1], factored), ([], mul_zero)]))
+show('thTimesC', times_c, '(A + Cy)(Cx + B) + (CD - AB) = 0')
+
+section('Move CD - AB to the other side', 'FaE', [
+    'F = F + ((CD - AB) + (AB - CD)) = (F + (CD - AB)) + (AB - CD) = AB - CD'])
+AB, CD = MUL(A, B), MUL(C, D)
+result = c.chain(F, [
+    ([], lambda t: sym(zero(ADD(t, Z)))),
+    ([1], lambda t: sym(opposite(ADD(SUB(CD, AB), SUB(AB, CD))))),
+    ([], unassoc),
+    ([0], times_c),
+    ([], zero_add)])
+h = root.close(nz.discharge(c.discharge(result)))
+
+section('Generalise', 'FaF')
+lemma('thFactored', closed(IMP(NZ, IMP(E, EQ(F, SUB(AB, CD)))), A, B, C, D, X, Y),
+      gen_all(h, A, B, C, D, X, Y))
+prose('pFactored', '∀a∀b∀c∀d∀x∀y. c ≠ 0 and ax + by + cxy + d = 0 give (a + cy)(cx + b) = ab - cd')
+?>

@@ -451,7 +451,7 @@ const tg=document.getElementById('tacs');TACS.forEach(([n,d,m])=>{const e=docume
 
 // ---------- real runner (Pyodide in a worker) ----------
 const RAW='https://raw.githubusercontent.com/bor0/budge/main/tp/';
-const LIB=['fol','logic','peano','semiring','sum','strings','tally','boolean','nd','order','divides','fact','parity','list','hoare'].map(n=>`examples/lib/${n}.btp`).concat(['examples/lib/tactics.py','examples/lib/extract.py']);
+const LIB=['fol','logic','peano','semiring','sum','strings','tally','boolean','field','nd','order','divides','fact','parity','list','hoare'].map(n=>`examples/lib/${n}.btp`).concat(['examples/lib/tactics.py','examples/lib/extract.py']);
 const LOCAL={
 '@zeroadd':`# ∀n. 0 + n = n, proved by tactics (the "inspired" way)
 <?py load('lib/peano.btp') ?>

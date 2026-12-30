@@ -961,6 +961,74 @@ def aSumZ(): return apply('rSumZ', [], [])
 def aSumS(x): return apply('rSumS', [('x', x)], [])
 
 
+# ---------------------------------------------------------------- fields
+# Over field.btp. Each step takes the subterm it rewrites, for use in chain.
+def NEG(x): return ('NEG', x)
+def INV(x): return ('INV', x)
+def SUB(x, y): return ADD(x, NEG(y))
+
+
+add_symbol('NEG', 'rTmMinus', 'rCtMinus', 'rOpenMinus', 'rAbsMinus', {0: 'rCongMinus'})
+add_symbol('INV', 'rTmInv', 'rCtInv', 'rOpenInv', 'rAbsInv', {0: 'rCongInv'})
+CT_ATOMS['1'], OPEN_ATOMS['1'], ABS_ATOMS['1'] = 'rCt1', 'rOpen1', 'rAbs1'
+
+
+def comm(t): return apply('rAddComm' if t[0] == 'ADD' else 'rMulComm', [('x', t[1]), ('y', t[2])], [])
+def assoc(t):                                                   # (x+y)+z = x+(y+z), same for ·
+    rule = 'rAddAssoc' if t[0] == 'ADD' else 'rMulAssoc'
+    return apply(rule, [('x', t[1][1]), ('y', t[1][2]), ('z', t[2])], [])
+def unassoc(t): return sym(assoc((t[0], (t[0], t[1], t[2][1]), t[2][2])))
+def zero(t): return ax('rAddZero', t[1])                        # x + 0 = x
+def cancel(t): return ax('rAddNeg', t[1])                       # x + -x = 0
+def distrib(t): return apply('rDistrib', [('x', t[1]), ('y', t[2][1]), ('z', t[2][2])], [])
+def collect(t): return sym(distrib(MUL(t[1][1], ADD(t[1][2], t[2][2]))))   # xy + xz = x(y+z)
+
+
+# Derived from them
+def swap(t):
+    """(x+y)+z = (x+z)+y, same for ·"""
+    return chain(t, [([], assoc), ([1], comm), ([], unassoc)])
+
+
+def zero_add(t):
+    """0 + x = x"""
+    return chain(t, [([], comm), ([], zero)])
+
+
+def add_back(t):
+    """x + (y - x) = y"""
+    return chain(t, [([1], comm), ([], unassoc), ([0], cancel), ([], zero_add)])
+
+
+def mul_zero(t):
+    """x·0 = 0, as x·0 = x·0 + (x·0 - x·0) = x·(0+0) - x·0 = x·0 - x·0"""
+    return chain(t, [
+        ([], lambda t: sym(zero(ADD(t, Z)))),
+        ([1], lambda _: sym(cancel(SUB(t, t)))),
+        ([], unassoc),
+        ([0], collect),
+        ([0, 1], zero),
+        ([], cancel)])
+
+
+def mul_neg(t):
+    """x·(-y) = -(x·y), as x·y + x·(-y) = x·(y - y) = 0"""
+    xy = MUL(t[1], t[2][1])
+    return chain(t, [
+        ([], lambda t: sym(add_back(ADD(xy, SUB(t, xy))))),
+        ([], unassoc),
+        ([0], collect),
+        ([0, 1], cancel),
+        ([0], mul_zero),
+        ([], zero_add)])
+
+
+def opposite(t):
+    """(x - y) + (y - x) = 0"""
+    return chain(t, [([], assoc), ([1], unassoc), ([1, 0], comm), ([1, 0], cancel),
+                     ([1], zero_add), ([], cancel)])
+
+
 # ---------------------------------------------------------------- Hoare logic
 def assign(x, e, q):
     """{q[e/x]} x = e; {q} for a program variable x (rAssign, lib/hoare.btp)"""

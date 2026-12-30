@@ -156,6 +156,9 @@ MEMBER, SUM, MAX, substitution, REV, SORTED; exports `tmNil!`, `tmT!`, `tmF!`.
 `boolean.btp` (loads fol): Huntington's axioms over fol's terms (∧, ∨, ¬, 0, 1), with ∧/∨
 congruence and the syntax rules for 1. Equality is fol's: a meta-level `⊢EQ(x,y) -> ⊢EQ(y,x)`
 in an example would duplicate `rEqS`.
+`field.btp` (loads fol): field axioms for ADD, MUL, NEG, INV, 0, 1; excludes peano (`rSNZ` contradicts
+-1; shared rule names make it an error). Its `chain` steps (`comm`, `assoc`, `distrib`, `collect`,
+`mul_neg`, …) are in tactics.py; used by `factoring.btp`.
 `strings.btp` (loads nothing): concatenation `xy`, sequences `x y`, GEB's hyphen strings
 (`tm-!`…`tm----!`). Same text with a different meaning (`0` as a bit, `K` as a combinator) is
 not a duplicate: don't load a library for a coincidental symbol.
@@ -220,7 +223,7 @@ quantifiers (`thPrimeFactor` is strong induction on a bound).
 - **Unbound conclusion variables.** One absent from every hypothesis can be set to
   anything via `x=T` (fine only for term rules/axiom schemas); a hypothesis missing a
   field never matches. Unused rules go unexercised: `coordgame.btp`'s `rCoordW` once
-  dropped `HP=h` from its hypothesis unnoticed. `lint.py` lists them (59 now: moves and
+  dropped `HP=h` from its hypothesis unnoticed. `lint.py` lists them (72 now: moves and
   instructions a small example doesn't make, and syntax/congruence rules and axioms that
   libraries declare for completeness), and hidden theorems nothing uses (left on purpose:
   the export `tmT!`, `miu.btp`'s `tmU!`, `llm.btp`'s five uncounted bigrams).
